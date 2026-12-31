@@ -1,13 +1,15 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Yoruldum FPS Limiter")]
 [assembly: AssemblyProduct("Yoruldum FPS Limiter")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 public class MainForm : Form
 {
@@ -33,13 +35,14 @@ public class MainForm : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         Text = Program.Title;
+        using (Stream icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) Icon = new Icon(icon);
         Font = new Font("Segoe UI", 10);
         BackColor = Background;
         ForeColor = TextColor;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(320, 268);
+        ClientSize = new Size(320, 284);
 
         status.SetBounds(20, 18, 280, 24);
         status.Font = new Font("Segoe UI Semibold", 11);
@@ -68,9 +71,10 @@ public class MainForm : Form
         apply.Click += delegate { Run(delegate { limiters.Limit((int)input.Value); }); };
         remove.Click += delegate { Run(limiters.Remove); };
         Label note = new Label { ForeColor = Muted, Font = new Font("Segoe UI", 8.25f), TextAlign = ContentAlignment.MiddleCenter };
-        note.SetBounds(20, 238, 280, 18);
+        note.SetBounds(20, 236, 280, 36);
         note.Text = limiters.Brands + Lang.T(" · oyun açıksa yeniden başlat", " · restart the game if it is open");
         if (limiters.Brands == "AMD") note.Text = "AMD";
+        note.Text += "\n" + Lang.T("Program kapanınca sınır kalkar", "Closing the program removes the limit");
         Controls.Add(note);
         AcceptButton = apply;
         ResumeLayout(false);
@@ -78,6 +82,10 @@ public class MainForm : Form
 
         int current = limiters.Current();
         SetInput(current != 0 ? current : 60);
+        // Saved settings at startup mean the last run was killed before it could undo the limit.
+        // A failure is not fatal: the status line still shows the limit and it can be removed by hand.
+        try { limiters.Undo(); }
+        catch (Exception) { }
         ShowState();
     }
 
@@ -103,6 +111,21 @@ public class MainForm : Form
         remove.Enabled = limiters.CanRemove();
     }
 
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        try
+        {
+            limiters.Undo();
+        }
+        catch (Exception error)
+        {
+            // A dialog would hold up Windows shutdown; the next start retries.
+            if (e.CloseReason != CloseReason.WindowsShutDown)
+                MessageBox.Show(this, error.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        base.OnFormClosed(e);
+    }
+
     void Run(Action action)
     {
         try
@@ -121,13 +144,34 @@ public static class Program
 {
     public const string Title = "Yoruldum FPS Limiter";
 
+    [DllImport("user32.dll")]
+    static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")]
+    static extern bool SetForegroundWindow(IntPtr window);
+    const int Restore = 9;
+
+    static void ShowRunning()
+    {
+        Process self = Process.GetCurrentProcess();
+        foreach (Process other in Process.GetProcessesByName(self.ProcessName))
+        {
+            if (other.Id == self.Id || other.MainWindowHandle == IntPtr.Zero) continue;
+            ShowWindow(other.MainWindowHandle, Restore);
+            SetForegroundWindow(other.MainWindowHandle);
+        }
+    }
+
     [STAThread]
     public static void Main()
     {
         bool isFirst;
         using (new Mutex(true, "yoruldum-fps-limiter", out isFirst))
         {
-            if (!isFirst) return;
+            if (!isFirst)
+            {
+                ShowRunning();
+                return;
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             try

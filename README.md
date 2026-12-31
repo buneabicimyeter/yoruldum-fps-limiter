@@ -18,7 +18,7 @@ Oyuncuların FPS değerleri birbirinden çok farklı olunca yarış ve kovalamac
 2. 60 hazır yazılı gelir. **Sınırla** düğmesine basın.
 3. Oyuna girin. Oyun zaten açıksa kapatıp yeniden açın. AMD kartlarda buna gerek yok.
 
-Programı kapatsanız da sınır açık kalır. Oyundan sonra **Sınırı kaldır** derseniz önceki ayarlarınız geri yüklenir.
+Oynarken programı açık bırakın, simge durumuna küçültebilirsiniz. Programı kapattığınızda veya **Sınırı kaldır** dediğinizde önceki ayarlarınız geri yüklenir. NVIDIA ve Intel'de açık olan oyun, yeniden başlatılana kadar sınırlı kalabilir.
 
 ## Gereksinimler
 
@@ -28,7 +28,7 @@ Programı kapatsanız da sınır açık kalır. Oyundan sonra **Sınırı kaldı
 | Marka | Kullandığı sürücü ayarı | Durum |
 | --- | --- | --- |
 | AMD | Radeon Chill | FiveM'de denendi (RX 6600) |
-| NVIDIA | Maksimum Kare Hızı | Gerçek kartta henüz denenmedi |
+| NVIDIA | Maksimum Kare Hızı | RTX 3090 ile denendi (teşekkürler Sercio) |
 | Intel | Kare sınırı (Intel Graphics Control Library) | Gerçek kartta henüz denenmedi |
 
 Birden fazla ekran kartı varsa sınır, destekleyenlerin hepsine uygulanır.
@@ -41,6 +41,7 @@ Program kartınızda çalışmazsa sınırı elle de ayarlayabilirsiniz. NVIDIA'
 - AMD'de Radeon Chill, Anti-Lag ve Boost ile aynı anda çalışmaz. Program bunları kapatır, sınırı kaldırdığınızda geri açar.
 - Program oyunun dosyalarına veya belleğine dokunmaz. Yalnızca ekran kartı sürücüsündeki ayarı değiştirir.
 - NVIDIA'da FiveM için ayrıca bir program profili açıp kare hızı belirlediyseniz o ayar geçerli olur.
+- Program görev yöneticisinden zorla kapatılırsa veya bilgisayar aniden kapanırsa sınır açık kalır. Programı yeniden açtığınızda sınır kendiliğinden kalkar.
 - "Sürücü izin vermedi" uyarısı çıkarsa programı yönetici olarak çalıştırın.
 - İmzasız olduğu için Windows ilk açılışta uyarı gösterebilir. İsterseniz kaynak koddan kendiniz derleyebilirsiniz.
 
@@ -66,7 +67,7 @@ When players run at very different frame rates, races and chases can suffer from
 2. 60 is already filled in. Click **Apply limit**.
 3. Join the game. If it is already running, restart it. This is not needed on AMD cards.
 
-The limit stays on after you close the program. Click **Remove limit** when you are done to restore your previous settings.
+Keep the program open while you play; you can minimize it. Closing it or clicking **Remove limit** restores your previous settings. On NVIDIA and Intel, a game that is already running may stay limited until you restart it.
 
 ### Requirements
 
@@ -76,7 +77,7 @@ The limit stays on after you close the program. Click **Remove limit** when you 
 | Brand | Driver setting used | Status |
 | --- | --- | --- |
 | AMD | Radeon Chill | Tested in FiveM (RX 6600) |
-| NVIDIA | Max Frame Rate | Not yet tested on a real card |
+| NVIDIA | Max Frame Rate | Tested on an RTX 3090 (thanks, Sercio) |
 | Intel | Frame limit (Intel Graphics Control Library) | Not yet tested on a real card |
 
 If you have more than one graphics card, the limit is applied to every supported one.
@@ -89,6 +90,7 @@ If the program does not work with your card, you can set the limit yourself. On 
 - On AMD, Radeon Chill cannot run together with Anti-Lag or Boost. The program turns them off and turns them back on when you remove the limit.
 - The program does not touch the game's files or memory. It only changes a setting in the graphics driver.
 - On NVIDIA, a frame rate set in a separate program profile for FiveM takes priority over this limit.
+- If the program is force-closed from Task Manager or the PC loses power, the limit stays on. Opening the program again removes it.
 - If you see "The driver denied access", run the program as administrator.
 - The program is unsigned, so Windows may show a warning the first time. You can also build it from source.
 
