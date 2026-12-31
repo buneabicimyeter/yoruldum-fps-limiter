@@ -115,7 +115,6 @@ public class LimiterGroup
         }
     }
 
-    // Puts back only what this program changed; a limit the user set elsewhere is left alone.
     public void Undo()
     {
         if (File.Exists(savePath)) Remove();
